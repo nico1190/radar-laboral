@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Radar Laboral">
+  <title>Radar Laboral iOS — Nicolás Machín</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --ios-bg: #F2F2F7;
+      --ios-card: #FFFFFF;
+      --ios-blue: #007AFF;
+      --ios-green: #34C759;
+      --ios-orange: #FF9500;
+      --ios-indigo: #5856D6;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--ios-bg);
+      color: #1C1C1E;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 84px;
+    }
+    .ios-blur {
+      background: rgba(242, 242, 247, 0.88);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+    .ios-tab-blur {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+    .ios-card {
+      background: var(--ios-card);
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.02);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Top iOS Navigation Bar -->
+  <header class="sticky top-0 z-30 ios-blur border-b border-gray-200/80">
+    <div class="max-w-3xl mx-auto px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 truncate">Nicolás Machín · Data, BI &amp; AI</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-bold tracking-tight text-gray-900">Radar Laboral</h1>
+            <span id="syncPill" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-200 text-gray-600">Local</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnSync" type="button" title="Sincronizar con Google Sheet" class="p-2 rounded-full bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 active:scale-95 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <button id="btnExport" type="button" title="Exportar respaldo JSON" class="p-2 rounded-full bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 active:scale-95 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+          </button>
+          <button id="btnOpenAdd" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#007AFF] text-white text-sm font-semibold shadow-sm hover:bg-blue-600 active:scale-95 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Agregar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Segmented Filters -->
+      <div id="searchBarWrap" class="mt-2.5 space-y-2">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="search" placeholder="Buscar puesto, empresa, Power BI, SQL, Vidart..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-gray-200/75 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#007AFF] focus:bg-white transition">
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button data-filter="Todas" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition bg-[#1C1C1E] text-white">Todas</button>
+          <button data-filter="Alto" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition bg-white text-gray-700 border border-gray-200">Alto encaje</button>
+          <button data-filter="Híbrido" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition bg-white text-gray-700 border border-gray-200">Híbrido MVD</button>
+          <button data-filter="Remoto" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition bg-white text-gray-700 border border-gray-200">Remoto</button>
+          <button data-filter="Pasantía IA" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition bg-white text-gray-700 border border-gray-200">Pasantías IA</button>
+          <button data-filter="En proceso" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition bg-white text-gray-700 border border-gray-200">Postuladas / Café</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-4 pt-4">
+    <!-- TAB 1: OFERTAS -->
+    <section id="tabOfertas" class="space-y-4">
+      <div class="grid grid-cols-4 gap-2">
+        <div class="ios-card p-3 text-center">
+          <div id="kpiTotal" class="text-lg font-bold text-gray-900">0</div>
+          <div class="text-[11px] font-medium text-gray-500">Activas</div>
+        </div>
+        <div class="ios-card p-3 text-center">
+          <div id="kpiHigh" class="text-lg font-bold text-[#34C759]">0</div>
+          <div class="text-[11px] font-medium text-gray-500">Alto encaje</div>
+        </div>
+        <div class="ios-card p-3 text-center">
+          <div id="kpiApplied" class="text-lg font-bold text-[#007AFF]">0</div>
+          <div class="text-[11px] font-medium text-gray-500">En proceso</div>
+        </div>
+        <div class="ios-card p-3 text-center">
+          <div id="kpiIntern" class="text-lg font-bold text-[#5856D6]">0</div>
+          <div class="text-[11px] font-medium text-gray-500">Pasantías IA</div>
+        </div>
+      </div>
+
+      <div id="jobsList" class="space-y-3"></div>
+      <div id="emptyState" class="hidden ios-card p-8 text-center">
+        <p class="text-sm font-semibold text-gray-700">No hay oportunidades con este filtro.</p>
+        <p class="text-xs text-gray-500 mt-1">Probá cambiar el filtro o tocar el botón de sincronización arriba.</p>
+      </div>
+    </section>
+
+    <!-- TAB 2: ANÁLISIS & MEJORAS -->
+    <section id="tabAnalisis" class="hidden space-y-4">
+      <div class="ios-card p-4 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-blue-50 text-[#007AFF] flex items-center justify-center">
+            <i data-lucide="target" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h2 class="text-base font-bold text-gray-900">Tu Posicionamiento Actual</h2>
+            <p class="text-xs text-gray-500">Base: $150.000 UYU nominales · Español · Híbrido MVD o Remoto</p>
+          </div>
+        </div>
+        <p class="text-sm text-gray-700 leading-relaxed">
+          Tu diferencial está en tu <b>perfil bisagra</b>: 12 años de negocio y personas (UdelaR + MBA) sumados a <b>SQL, Power BI, automatización, Python</b> y el <b>Máster en IA &amp; ML</b> en curso.
+        </p>
+      </div>
+
+      <div class="ios-card p-4 space-y-3">
+        <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wide text-gray-500">Mejoras clave para subir tu tasa de entrevistas</h3>
+        <ul class="space-y-2.5 text-sm text-gray-700">
+          <li class="flex gap-2.5">
+            <span class="text-[#34C759] font-bold">1.</span>
+            <span><b>Limpiar URL de LinkedIn:</b> pasar a una URL limpia (ej. <code>nicolas-machin-uy</code>) y agregar tu celular visible para contactos por WhatsApp.</span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="text-[#34C759] font-bold">2.</span>
+            <span><b>Dos CVs según el aviso:</b> usar el CV híbrido para Vidart, Consultoras y People Analytics; para BI/Operaciones puro, priorizar SQL, Power BI, KPIs y el MBA.</span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="text-[#34C759] font-bold">3.</span>
+            <span><b>Cuantificar impacto:</b> sumar en tus viñetas de Marlina S.A. métricas concretas (horas ahorradas, volumen de nómina o tableros implementados).</span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="text-[#34C759] font-bold">4.</span>
+            <span><b>Canal directo en Vidart:</b> aprovechar el café con Diego Garagorry con foco en <i>Articulación</i> e <i>Impacto País</i> para 2027.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="ios-card p-4 space-y-2.5">
+        <h3 class="text-sm font-bold text-gray-900">Desglose de oportunidades</h3>
+        <div id="fitBreakdown" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FUENTES & GITHUB/SHEET -->
+    <section id="tabFuentes" class="hidden space-y-4">
+      <div class="ios-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-gray-900">Sincronización Automática</h2>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800">Conectada</span>
+        </div>
+        <p class="text-xs text-gray-600 leading-relaxed">
+          Esta app lee en vivo tu planilla <b>Radar Laboral - Nicolás Machín</b>. Cada vez que corren tu alerta inmediata o el resumen de los viernes a las 18:00, las nuevas vacantes se suman ahí automáticamente y aparecen acá al abrir la app.
+        </p>
+        <a href="https://docs.google.com/spreadsheets/d/1HLk3Xn0ba7teO4n6_WFCOCNQy9oeCXlbu9WLQH6cpag/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#007AFF] hover:underline">
+          <span>Abrir planilla en Google Sheets</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+
+      <div class="ios-card p-4 space-y-3">
+        <h3 class="text-sm font-bold text-gray-900">Fuentes monitoreadas</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-100">
+            <div class="font-bold text-gray-900 mb-1">Portales Uruguay &amp; LinkedIn</div>
+            <p class="text-gray-600">LinkedIn Jobs (MVD híbrido / remoto), Buscojobs, Indeed Uruguay, Computrabajo, SmartTalent, Gallito Trabajo, Jooble.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-100">
+            <div class="font-bold text-gray-900 mb-1">Consultoras &amp; Big Four</div>
+            <p class="text-gray-600">Advice, Randstad, ManpowerGroup, Michael Page, CPA Ferrere, PwC, Deloitte, EY, KPMG, Glue, Humanphi, Contrata.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-100">
+            <div class="font-bold text-gray-900 mb-1">Zonas Francas &amp; Tech</div>
+            <p class="text-gray-600">Zonamerica, Aguada Park, WTC Free Zone, PedidosYa, Mercado Libre, dLocal, OCA, Itaú, BBVA, Globant, TCS, Sabre, GeneXus.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-100">
+            <div class="font-bold text-gray-900 mb-1">IA, Pasantías &amp; Remoto</div>
+            <p class="text-gray-600">Instituto Vidart, ANII, UTEC, FirstJob, GetOnBoard, Torre, EmpleosTech.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ios-card p-4 space-y-2">
+        <h3 class="text-sm font-bold text-gray-900">Subir a tu GitHub (nico1190)</h3>
+        <ol class="list-decimal list-inside text-xs text-gray-600 space-y-1">
+          <li>Creá un repositorio público en GitHub llamado <code>radar-laboral</code>.</li>
+          <li>Arrastrá este archivo <code>index.html</code> con "Add file → Upload files".</li>
+          <li>En <b>Settings → Pages</b> activá la rama <code>main</code> y abrí <code>https://nico1190.github.io/radar-laboral/</code> en Safari (iPhone → Compartir → Agregar a pantalla de inicio).</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- iOS Bottom Tab Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 ios-tab-blur border-t border-gray-200/80">
+    <div class="max-w-3xl mx-auto grid grid-cols-3 h-16">
+      <button data-tab="Ofertas" type="button" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-[#007AFF] font-semibold">
+        <i data-lucide="briefcase" class="w-5 h-5"></i>
+        <span class="text-[11px]">Ofertas</span>
+      </button>
+      <button data-tab="Analisis" type="button" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 font-medium">
+        <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <span class="text-[11px]">Análisis</span>
+      </button>
+      <button data-tab="Fuentes" type="button" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 font-medium">
+        <i data-lucide="radar" class="w-5 h-5"></i>
+        <span class="text-[11px]">Fuentes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="modalBadge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold mb-1.5"></span>
+          <h2 id="modalTitle" class="text-lg font-bold text-gray-900 leading-snug"></h2>
+          <p id="modalCompany" class="text-sm font-medium text-[#007AFF]"></p>
+        </div>
+        <button id="btnCloseDetail" type="button" class="p-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 text-xs bg-gray-50 p-3 rounded-xl border border-gray-100">
+        <div><span class="text-gray-500 block">Quién publica / Fuente</span><strong id="modalPublisher" class="text-gray-900"></strong></div>
+        <div><span class="text-gray-500 block">Contacto / Canal</span><strong id="modalContact" class="text-gray-900"></strong></div>
+        <div><span class="text-gray-500 block">Modalidad</span><strong id="modalModality" class="text-gray-900"></strong></div>
+        <div><span class="text-gray-500 block">Stack clave</span><strong id="modalStack" class="text-gray-900"></strong></div>
+      </div>
+
+      <div class="space-y-1.5">
+        <h3 class="text-xs font-bold uppercase tracking-wide text-gray-500">¿Es realmente para mí?</h3>
+        <p id="modalVerdict" class="text-sm text-gray-800 bg-blue-50/70 border border-blue-100 rounded-xl p-3 leading-relaxed"></p>
+      </div>
+
+      <div class="space-y-1.5">
+        <h3 class="text-xs font-bold uppercase tracking-wide text-gray-500">Qué mejorar / Enfocar al postular</h3>
+        <p id="modalImprovements" class="text-sm text-gray-800 bg-amber-50/70 border border-amber-100 rounded-xl p-3 leading-relaxed"></p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="modalStatus" class="text-xs font-bold uppercase tracking-wide text-gray-500 block">Estado de seguimiento</label>
+        <select id="modalStatus" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]">
+          <option value="Por revisar">Por revisar</option>
+          <option value="Postulado">Postulado</option>
+          <option value="Café / Entrevista">Café / Entrevista</option>
+          <option value="Descartado">Descartado</option>
+        </select>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="modalNotes" class="text-xs font-bold uppercase tracking-wide text-gray-500 block">Notas personales</label>
+        <textarea id="modalNotes" rows="2" placeholder="Ej: Envié CV el lunes, hablé con contacto..." class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#007AFF]"></textarea>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="btnDeleteJob" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50">Eliminar</button>
+        <div class="flex items-center gap-2">
+          <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gray-100 text-gray-900 text-sm font-semibold hover:bg-gray-200">
+            <span>Abrir aviso</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+          <button id="btnSaveDetail" type="button" class="px-4 py-2 rounded-xl bg-[#007AFF] text-white text-sm font-semibold hover:bg-blue-600">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Job Modal -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <form id="addForm" class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[90vh] overflow-y-auto p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-gray-900">Agregar oportunidad</h2>
+        <button id="btnCloseAdd" type="button" class="p-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input id="inTitle" required placeholder="Nombre del puesto *" class="rounded-xl border border-gray-300 px-3 py-2 text-sm">
+        <input id="inCompany" required placeholder="Empresa / Institución *" class="rounded-xl border border-gray-300 px-3 py-2 text-sm">
+        <input id="inPublisher" placeholder="Quién publica (ej. Advice, LinkedIn)" class="rounded-xl border border-gray-300 px-3 py-2 text-sm">
+        <input id="inContact" placeholder="Contacto / Email" class="rounded-xl border border-gray-300 px-3 py-2 text-sm">
+        <select id="inModality" class="rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white">
+          <option value="Híbrido MVD">Híbrido MVD</option>
+          <option value="Remoto">Remoto</option>
+          <option value="Montevideo">Montevideo (confirmar híbrido)</option>
+          <option value="Pasantía IA">Pasantía IA</option>
+        </select>
+        <select id="inFit" class="rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white">
+          <option value="Alto">Encaje: Alto</option>
+          <option value="Medio">Encaje: Medio</option>
+          <option value="Aprendizaje IA">Encaje: Aprendizaje IA</option>
+          <option value="Evaluar">Encaje: Evaluar</option>
+        </select>
+      </div>
+      <input id="inStack" placeholder="Herramientas (ej. Power BI, SQL, Python)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+      <input id="inUrl" type="url" placeholder="https://enlace-al-aviso" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+      <textarea id="inVerdict" rows="2" placeholder="¿Por qué es para vos? (análisis rápido)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm"></textarea>
+      <textarea id="inImprovements" rows="2" placeholder="Qué mejorar o destacar en la postulación" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm"></textarea>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btnCancelAdd" type="button" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-sm font-semibold">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-[#007AFF] text-white text-sm font-semibold">Guardar oferta</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    const SHEET_ID = "1HLk3Xn0ba7teO4n6_WFCOCNQy9oeCXlbu9WLQH6cpag";
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:csv&sheet=Ofertas";
+    const STORAGE_KEY = "radar_laboral_nico_v2";
+
+    const DEFAULT_JOBS = [
+      {
+        id: "vidart-2027",
+        date: "2026-11-18",
+        title: "Articulación, Impacto País y Gestión de Proyectos IA",
+        company: "Instituto Vidart (Centro Nacional de IA)",
+        publisher: "Contacto directo / Red personal",
+        contact: "Diego Garagorry (Dir. Ejecutivo) / info@vidart.uy",
+        modality: "Híbrido MVD",
+        fit: "Alto",
+        stack: "Power BI, SQL, Python, MBA, IA/ML",
+        url: "https://vidart.uy/",
+        status: "Por revisar",
+        isForMe: "Sí, encaje estratégico muy alto para 2027. Combinás lenguaje directivo (MBA + RRLL) con base técnica (SQL, Power BI, Máster IA/ML) para actuar de puente entre empresas y equipos técnicos.",
+        improvements: "Llevar al café 3 preguntas concretas sobre medición de impacto país (Pilar 04) y articulación con empresas; entregar CV y carta adaptados.",
+        notes: "Conseguir café de 15 min a través del contacto de tu amigo."
+      },
+      {
+        id: "italmundo-278463",
+        date: "2026-11-18",
+        title: "Analista Sr. de Analytics de Negocio",
+        company: "Italmundo",
+        publisher: "Buscojobs Uruguay",
+        contact: "Postulación directa en Buscojobs",
+        modality: "Híbrido MVD",
+        fit: "Alto",
+        stack: "Power BI, SQL, Excel avanzado, KPIs",
+        url: "https://www.buscojobs.com.uy/analista-sr-de-analytics-de-negocio-en-montevideo-ID-278463",
+        status: "Por revisar",
+        isForMe: "Sí, 100% alineado a tu objetivo de salir de RRHH generalista. Es híbrido en Montevideo, nivel Senior, y pide exactamente Power BI, SQL y tableros para Operaciones, Riesgo y Comercial.",
+        improvements: "Bajar el peso de liquidación de sueldos en el CV y subir arriba KPIs de negocio, automatizaciones y MBA.",
+        notes: ""
+      },
+      {
+        id: "topaz-cb-sr",
+        date: "2026-11-20",
+        title: "Compensation & Benefits Sr Analyst (con People Analytics)",
+        company: "topazlatam",
+        publisher: "Indeed Uruguay",
+        contact: "Portal Indeed / Topaz",
+        modality: "Montevideo",
+        fit: "Alto",
+        stack: "Compensaciones Sr, People Analytics, Datos",
+        url: "https://uy.indeed.com/q-power-bi-l-montevideo,-departamento-de-montevideo-empleos.html",
+        status: "Por revisar",
+        isForMe: "Sí, es tu sweet spot inmediato: pide experiencia Senior en Compensaciones y Beneficios y destaca People Analytics como gran plus. Alta probabilidad de cumplir tu piso de $150.000 nominales.",
+        improvements: "Confirmar en la primera entrevista si aceptan esquema híbrido y destacar modelos de costos salariales en Power BI/SQL.",
+        notes: ""
+      },
+      {
+        id: "wildfi-bi",
+        date: "2026-11-20",
+        title: "Data Analyst (Business Intelligence)",
+        company: "Wild Fi",
+        publisher: "Indeed Uruguay",
+        contact: "Portal Indeed / Wild Fi",
+        modality: "Montevideo",
+        fit: "Alto",
+        stack: "Power BI, Business Intelligence, People Analytics",
+        url: "https://uy.indeed.com/q-power-bi-l-montevideo,-departamento-de-montevideo-empleos.html",
+        status: "Por revisar",
+        isForMe: "Muy buen puente hacia agencia/tech: buscan Data Analyst para el equipo de BI y mencionan explícitamente que People Analytics es un gran plus.",
+        improvements: "Mostrar tu proyecto personal Data Scout como prueba práctica de que ya construís herramientas de datos de punta a punta.",
+        notes: ""
+      },
+      {
+        id: "contrata-reporting",
+        date: "2026-11-20",
+        title: "Analista de Gestión y Reporting Corporativo",
+        company: "Contrata",
+        publisher: "Indeed Uruguay",
+        contact: "Portal Indeed / Contrata",
+        modality: "Montevideo",
+        fit: "Alto",
+        stack: "Power BI, Dashboards Directorio, KPIs, BBDD",
+        url: "https://uy.indeed.com/q-power-bi-l-montevideo,-departamento-de-montevideo-empleos.html",
+        status: "Por revisar",
+        isForMe: "Sí. Apunta a reporting ejecutivo y tableros para Gerencia General y Directorio, donde tu MBA marca diferencia frente a analistas puramente técnicos.",
+        improvements: "Destacar experiencia armando indicadores para toma de decisiones directivas y verificar modalidad híbrida.",
+        notes: ""
+      },
+      {
+        id: "knowmad-pbi",
+        date: "2026-11-20",
+        title: "Analytic Engineer - Power BI Specialist",
+        company: "knowmad mood",
+        publisher: "Indeed Uruguay",
+        contact: "Portal Indeed / knowmad mood",
+        modality: "Montevideo",
+        fit: "Medio",
+        stack: "Power BI, Modelado BI corporativo",
+        url: "https://uy.indeed.com/q-power-bi-l-montevideo,-departamento-de-montevideo-empleos.html",
+        status: "Por revisar",
+        isForMe: "Encaje medio-alto si te interesa un proyecto 100% técnico de BI corporativo. Exige foco fuerte en optimización de informes y modelado en Power BI.",
+        improvements: "Resaltar DAX, modelado estrella y rendimiento en Power BI; consultar si el proyecto es híbrido y en español.",
+        notes: ""
+      },
+      {
+        id: "bbva-retail",
+        date: "2026-11-20",
+        title: "Retail Data Analytics Transformation Analyst",
+        company: "BBVA",
+        publisher: "Indeed Uruguay",
+        contact: "Portal Indeed / BBVA",
+        modality: "Montevideo",
+        fit: "Medio",
+        stack: "Data Engineering, Data Science, AWS",
+        url: "https://uy.indeed.com/q-power-bi-l-montevideo,-departamento-de-montevideo-empleos.html",
+        status: "Por revisar",
+        isForMe: "Encaje medio: pide perfil mixto Data Engineering / Data Science en nube (AWS). Vale postular por tu Máster en IA/ML y SQL, aunque puede pedir más ingeniería cloud.",
+        improvements: "Poner foco en Python, SQL y el Máster en IA/ML; validar rango salarial y esquema híbrido.",
+        notes: ""
+      },
+      {
+        id: "advice-279148",
+        date: "2026-11-27",
+        title: "Analista Comercial y reporting",
+        company: "Cliente consumo masivo (vía Advice)",
+        publisher: "Consultora Advice / Buscojobs",
+        contact: "Postulación en Buscojobs (Advice)",
+        modality: "Híbrido MVD",
+        fit: "Evaluar",
+        stack: "Power BI, Excel avanzado, SAP-SD",
+        url: "https://www.buscojobs.com.uy/analista-comercial-y-reporting-en-montevideo-ID-279148",
+        status: "Por revisar",
+        isForMe: "Evaluar antes de postular: es híbrido en Pocitos y usa Power BI, pero es contrato a 6 meses, pide supervisión de distribuidores y está bajo Ley 19.691.",
+        improvements: "Aplicar solo si te interesa ganar experiencia rápida en reporting comercial o si cumplís los requisitos del llamado.",
+        notes: ""
+      },
+      {
+        id: "advice-279152",
+        date: "2026-11-27",
+        title: "Analista de desarrollo",
+        company: "Cliente consumo masivo (vía Advice)",
+        publisher: "Consultora Advice / Buscojobs",
+        contact: "Postulación en Buscojobs (Advice)",
+        modality: "Híbrido MVD",
+        fit: "Evaluar",
+        stack: "Power BI, Tableau, Excel (macros)",
+        url: "https://www.buscojobs.com.uy/analista-de-desarrollo-en-montevideo-ID-279152",
+        status: "Por revisar",
+        isForMe: "Evaluar: híbrido en Montevideo con Power BI/Tableau, pero muy orientado a trade marketing/góndola y comprendido en Ley 19.691.",
+        improvements: "Priorizar otras búsquedas de BI/People Analytics antes que esta, salvo que busques entrar al sector consumo masivo.",
+        notes: ""
+      },
+      {
+        id: "lab2-ia-practica",
+        date: "2026-11-27",
+        title: "Práctica en IA, automatización y procesos comerciales",
+        company: "LAB2",
+        publisher: "FirstJob",
+        contact: "FirstJob (buscar LAB2)",
+        modality: "Pasantía IA",
+        fit: "Aprendizaje IA",
+        stack: "IA aplicada, Automatización comercial",
+        url: "https://firstjob.me/ofertas",
+        status: "Por revisar",
+        isForMe: "Excelente oportunidad de aprendizaje práctico en remoto y en español: conecta IA directamente con automatización de procesos de negocio.",
+        improvements: "Postular destacando tu Máster en IA/ML y automatizaciones previas; aclarar disponibilidad horaria compatible.",
+        notes: ""
+      },
+      {
+        id: "empleostech-ml",
+        date: "2026-11-20",
+        title: "Pasantía de Ingeniería de IA/ML",
+        company: "EmpleosTech",
+        publisher: "EmpleosTech",
+        contact: "Portal EmpleosTech",
+        modality: "Pasantía IA",
+        fit: "Aprendizaje IA",
+        stack: "Machine Learning, Python, IA",
+        url: "https://empleostech.com/job/ai-ml-engineer-internship",
+        status: "Por revisar",
+        isForMe: "Útil para sumar práctica técnica pura en modelos de Machine Learning mientras cursás el Máster.",
+        improvements: "Acompañar la postulación con algún notebook o caso práctico de Python/Scikit-learn de tu cursada.",
+        notes: ""
+      }
+    ];
+
+    let state = {
+      jobs: [],
+      filter: "Todas",
+      search: "",
+      activeTab: "Ofertas",
+      editingId: null
+    };
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cur += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cur += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(cur);
+            cur = "";
+          } else if (ch === "\n") {
+            row.push(cur);
+            rows.push(row);
+            row = [];
+            cur = "";
+          } else if (ch !== "\r") {
+            cur += ch;
+          }
+        }
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_JOBS));
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.jobs));
+      } catch (e) {}
+    }
+
+    function setSyncStatus(label, ok) {
+      const pill = document.getElementById("syncPill");
+      pill.textContent = label;
+      pill.className = "px-2 py-0.5 rounded-full text-[10px] font-semibold " +
+        (ok ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-600");
+    }
+
+    async function syncFromSheet(manual) {
+      try {
+        const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const csv = await res.text();
+        const rows = parseCSV(csv);
+        if (rows.length < 2) throw new Error("Empty sheet");
+
+        const existingById = {};
+        state.jobs.forEach(j => { existingById[j.id] = j; });
+
+        const sheetJobs = [];
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r || !r[0] || !r[2]) continue;
+          const id = r[0].trim();
+          const prev = existingById[id];
+          sheetJobs.push({
+            id: id,
+            date: (r[1] || "").trim(),
+            title: (r[2] || "").trim(),
+            company: (r[3] || "").trim(),
+            publisher: (r[4] || "").trim(),
+            contact: (r[5] || "").trim(),
+            modality: (r[6] || "").trim(),
+            fit: (r[7] || "Evaluar").trim(),
+            stack: (r[8] || "").trim(),
+            status: prev ? prev.status : ((r[9] || "Por revisar").trim()),
+            isForMe: (r[10] || "").trim(),
+            improvements: (r[11] || "").trim(),
+            url: (r[12] || "").trim(),
+            notes: prev ? prev.notes : ""
+          });
+        }
+
+        const sheetIds = new Set(sheetJobs.map(j => j.id));
+        const manualExtras = state.jobs.filter(j => !sheetIds.has(j.id) && j.isManual);
+        state.jobs = [...manualExtras, ...sheetJobs];
+        saveLocalState();
+        renderAll();
+        setSyncStatus("Sheet en vivo", true);
+        if (manual) showToast("Sincronizado con Google Sheet");
+      } catch (err) {
+        setSyncStatus("Local", false);
+        if (manual) showToast("Sin conexión a Google Sheet (modo local)");
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2400);
+    }
+
+    function fitBadgeClass(fit) {
+      if (fit === "Alto") return "bg-green-100 text-green-800";
+      if (fit === "Medio") return "bg-blue-100 text-blue-800";
+      if (fit === "Aprendizaje IA") return "bg-indigo-100 text-indigo-800";
+      return "bg-amber-100 text-amber-800";
+    }
+
+    function statusBadgeClass(status) {
+      if (status === "Postulado") return "bg-blue-50 text-[#007AFF] border-blue-200";
+      if (status === "Café / Entrevista") return "bg-green-50 text-green-700 border-green-200";
+      if (status === "Descartado") return "bg-gray-100 text-gray-500 border-gray-200";
+      return "bg-gray-50 text-gray-700 border-gray-200";
+    }
+
+    function filteredJobs() {
+      const q = state.search.trim().toLowerCase();
+      return state.jobs.filter(j => {
+        if (state.filter === "Alto" && j.fit !== "Alto") return false;
+        if (state.filter === "Híbrido" && j.modality !== "Híbrido MVD") return false;
+        if (state.filter === "Remoto" && j.modality !== "Remoto" && j.modality !== "Pasantía IA") return false;
+        if (state.filter === "Pasantía IA" && j.modality !== "Pasantía IA") return false;
+        if (state.filter === "En proceso" && j.status !== "Postulado" && j.status !== "Café / Entrevista") return false;
+        if (q) {
+          const hay = [j.title, j.company, j.publisher, j.stack, j.modality, j.isForMe].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderKPIs() {
+      const active = state.jobs.filter(j => j.status !== "Descartado");
+      document.getElementById("kpiTotal").textContent = active.length;
+      document.getElementById("kpiHigh").textContent = active.filter(j => j.fit === "Alto").length;
+      document.getElementById("kpiApplied").textContent = active.filter(j => j.status === "Postulado" || j.status === "Café / Entrevista").length;
+      document.getElementById("kpiIntern").textContent = active.filter(j => j.modality === "Pasantía IA").length;
+
+      const breakdown = document.getElementById("fitBreakdown");
+      const groups = [
+        { label: "Alto encaje", count: active.filter(j => j.fit === "Alto").length, color: "bg-[#34C759]" },
+        { label: "Encaje medio", count: active.filter(j => j.fit === "Medio").length, color: "bg-[#007AFF]" },
+        { label: "Aprendizaje IA", count: active.filter(j => j.fit === "Aprendizaje IA").length, color: "bg-[#5856D6]" },
+        { label: "A evaluar", count: active.filter(j => j.fit === "Evaluar").length, color: "bg-[#FF9500]" }
+      ];
+      const max = Math.max(1, active.length);
+      breakdown.innerHTML = groups.map(g => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-gray-700 font-medium"><span>${g.label}</span><span>${g.count}</span></div>
+          <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+            <div class="h-full ${g.color} rounded-full" style="width:${Math.round((g.count / max) * 100)}%"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderJobs() {
+      const list = document.getElementById("jobsList");
+      const empty = document.getElementById("emptyState");
+      const items = filteredJobs();
+
+      if (items.length === 0) {
+        list.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      list.innerHTML = items.map(j => `
+        <article data-id="${j.id}" class="job-card ios-card p-4 cursor-pointer active:scale-[0.99] transition border border-transparent hover:border-blue-200 ${j.status === 'Descartado' ? 'opacity-60' : ''}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${fitBadgeClass(j.fit)}">${j.fit}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 text-gray-700">${j.modality}</span>
+              </div>
+              <h2 class="text-[15px] font-bold text-gray-900 leading-snug">${j.title}</h2>
+              <p class="text-xs font-semibold text-[#007AFF] mt-0.5">${j.company}</p>
+            </div>
+            <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${statusBadgeClass(j.status)}">${j.status}</span>
+          </div>
+          <div class="mt-2.5 pt-2.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
+            <span><b>Publica:</b> ${j.publisher}</span>
+            <span class="text-gray-500 truncate max-w-[210px]">${j.stack}</span>
+          </div>
+          <p class="mt-2 text-xs text-gray-700 line-clamp-2">${j.isForMe}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderJobs();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openDetail(id) {
+      const job = state.jobs.find(j => j.id === id);
+      if (!job) return;
+      state.editingId = id;
+      const badge = document.getElementById("modalBadge");
+      badge.textContent = job.fit;
+      badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold mb-1.5 " + fitBadgeClass(job.fit);
+      document.getElementById("modalTitle").textContent = job.title;
+      document.getElementById("modalCompany").textContent = job.company;
+      document.getElementById("modalPublisher").textContent = job.publisher || "—";
+      document.getElementById("modalContact").textContent = job.contact || "—";
+      document.getElementById("modalModality").textContent = job.modality || "—";
+      document.getElementById("modalStack").textContent = job.stack || "—";
+      document.getElementById("modalVerdict").textContent = job.isForMe || "Sin análisis cargado.";
+      document.getElementById("modalImprovements").textContent = job.improvements || "Sin mejoras específicas cargadas.";
+      document.getElementById("modalStatus").value = job.status;
+      document.getElementById("modalNotes").value = job.notes || "";
+      const link = document.getElementById("modalLink");
+      if (job.url) {
+        link.href = job.url;
+        link.classList.remove("hidden");
+      } else {
+        link.classList.add("hidden");
+      }
+      document.getElementById("detailModal").classList.remove("hidden");
+    }
+
+    function closeDetail() {
+      document.getElementById("detailModal").classList.add("hidden");
+      state.editingId = null;
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.getElementById("tabOfertas").classList.toggle("hidden", tab !== "Ofertas");
+      document.getElementById("tabAnalisis").classList.toggle("hidden", tab !== "Analisis");
+      document.getElementById("tabFuentes").classList.toggle("hidden", tab !== "Fuentes");
+      document.getElementById("searchBarWrap").classList.toggle("hidden", tab !== "Ofertas");
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle("text-[#007AFF]", active);
+        btn.classList.toggle("font-semibold", active);
+        btn.classList.toggle("text-gray-500", !active);
+        btn.classList.toggle("font-medium", !active);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      state.jobs = loadLocalState();
+      renderAll();
+      syncFromSheet(false);
+
+      document.getElementById("btnSync").addEventListener("click", () => syncFromSheet(true));
+
+      document.getElementById("jobsList").addEventListener("click", (e) => {
+        const card = e.target.closest(".job-card");
+        if (card) openDetail(card.dataset.id);
+      });
+
+      document.querySelectorAll(".filter-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.filter;
+          document.querySelectorAll(".filter-chip").forEach(c => {
+            const on = c.dataset.filter === state.filter;
+            c.className = "filter-chip px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition " +
+              (on ? "bg-[#1C1C1E] text-white" : "bg-white text-gray-700 border border-gray-200");
+          });
+          renderJobs();
+        });
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderJobs();
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("btnCloseDetail").addEventListener("click", closeDetail);
+      document.getElementById("btnSaveDetail").addEventListener("click", () => {
+        const job = state.jobs.find(j => j.id === state.editingId);
+        if (job) {
+          job.status = document.getElementById("modalStatus").value;
+          job.notes = document.getElementById("modalNotes").value.trim();
+          saveLocalState();
+          renderAll();
+          showToast("Seguimiento actualizado");
+        }
+        closeDetail();
+      });
+
+      document.getElementById("btnDeleteJob").addEventListener("click", () => {
+        if (!state.editingId) return;
+        state.jobs = state.jobs.filter(j => j.id !== state.editingId);
+        saveLocalState();
+        renderAll();
+        closeDetail();
+        showToast("Oferta eliminada");
+      });
+
+      document.getElementById("btnOpenAdd").addEventListener("click", () => {
+        document.getElementById("addModal").classList.remove("hidden");
+      });
+      const closeAdd = () => document.getElementById("addModal").classList.add("hidden");
+      document.getElementById("btnCloseAdd").addEventListener("click", closeAdd);
+      document.getElementById("btnCancelAdd").addEventListener("click", closeAdd);
+
+      document.getElementById("addForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const newJob = {
+          id: "manual-" + Date.now(),
+          date: new Date().toISOString().slice(0, 10),
+          title: document.getElementById("inTitle").value.trim(),
+          company: document.getElementById("inCompany").value.trim(),
+          publisher: document.getElementById("inPublisher").value.trim() || "Carga manual",
+          contact: document.getElementById("inContact").value.trim() || "Portal / Correo",
+          modality: document.getElementById("inModality").value,
+          fit: document.getElementById("inFit").value,
+          stack: document.getElementById("inStack").value.trim() || "BI / Datos",
+          url: document.getElementById("inUrl").value.trim(),
+          status: "Por revisar",
+          isForMe: document.getElementById("inVerdict").value.trim() || "Cargada manualmente para evaluar.",
+          improvements: document.getElementById("inImprovements").value.trim() || "Adaptar CV destacando impacto cuantificable.",
+          notes: "",
+          isManual: true
+        };
+        state.jobs.unshift(newJob);
+        saveLocalState();
+        renderAll();
+        e.target.reset();
+        closeAdd();
+        showToast("Oportunidad agregada");
+      });
+
+      document.getElementById("btnExport").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state.jobs, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "radar_laboral_nicolas.json";
+        a.click();
+        showToast("Respaldo descargado");
+      });
+    });
+  </script>
+</body>
+</html>
