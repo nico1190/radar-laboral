@@ -1338,7 +1338,7 @@
 
     function filteredJobs() {
       const q = state.search.trim().toLowerCase();
-      return state.jobs.filter(j => {
+      const visibles = state.jobs.filter(j => {
         if (state.filter === "Alto" && j.fit !== "Alto") return false;
         if (state.filter === "Híbrido" && j.modality !== "Híbrido MVD") return false;
         if (state.filter === "Remoto" && j.modality !== "Remoto" && j.modality !== "Pasantía IA") return false;
@@ -1350,6 +1350,11 @@
         }
         return true;
       });
+      // Más nuevas arriba: por Fecha descendente; a igual fecha, primero la última fila agregada al Sheet.
+      return visibles
+        .map((j, i) => ({ j, i }))
+        .sort((a, b) => (dateValue(b.j.date) - dateValue(a.j.date)) || (b.i - a.i))
+        .map(x => x.j);
     }
 
     function renderKPIs() {

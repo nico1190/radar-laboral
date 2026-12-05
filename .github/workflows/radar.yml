@@ -1,0 +1,60 @@
+name: Radar automático
+
+# Corre solo todos los días. No usa ninguna "action" externa (ni checkout ni
+# setup-python): solo git y el Python que ya trae el runner, así no hay
+# versiones que se vuelvan obsoletas y lo frenen.
+on:
+  schedule:
+    - cron: "23 10 * * *"   # 07:23 de Montevideo, todos los días (el cron de GitHub va en UTC)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Probar sin escribir en la planilla"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Bajar el repo
+        run: git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+
+      - name: Instalar dependencias
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet --disable-pip-version-check -r requirements.txt
+
+      - name: Buscar novedades y agregarlas al Sheet
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          SHEET_ID: ${{ vars.SHEET_ID }}
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            .venv/bin/python -m radar.actualizar --dry-run
+          else
+            .venv/bin/python -m radar.actualizar
+          fi
+
+      - name: Guardar registro de la corrida
+        if: always()
+        run: |
+          git add data/estado.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git -c user.name="radar-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Radar: registro de corrida automática"
+            git push
+          fi
