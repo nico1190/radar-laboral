@@ -1,27 +1,32 @@
 {
   "ultimo_registro": "2026-12-05",
-  "modelo": "",
+  "modelo": "gemini-3.5-flash-lite",
   "agregadas": {
     "Ofertas": 0,
     "Capacitaciones": 0,
-    "NoticiasIA": 0
+    "NoticiasIA": 8
   },
   "totales": {
     "Ofertas": 11,
     "Capacitaciones": 9,
-    "NoticiasIA": 9
+    "NoticiasIA": 17
   },
   "errores": [
-    "Ofertas · Portales UY: gemini-2.5-flash: HTTP 404 This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use th | gemini-2.5-flash-lite: HTTP 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to u",
-    "Ofertas · LinkedIn y remoto LATAM: gemini-2.5-flash: HTTP 404 This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use th | gemini-2.5-flash-lite: HTTP 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to u",
-    "Ofertas · Consultoras y empresas UY: gemini-2.5-flash: HTTP 404 This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use th | gemini-2.5-flash-lite: HTTP 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to u",
-    "Ofertas · Pasantías y proyectos IA: gemini-2.5-flash: HTTP 404 This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use th | gemini-2.5-flash-lite: HTTP 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to u",
-    "Capacitaciones · Instituciones UY: gemini-2.5-flash: HTTP 404 This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use th | gemini-2.5-flash-lite: HTTP 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to u",
-    "Capacitaciones · Meetups y LATAM: gemini-2.5-flash: HTTP 404 This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use th | gemini-2.5-flash-lite: HTTP 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to u",
-    "Noticias · Uruguay y región: gemini-2.5-flash: HTTP 404 This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use th | gemini-2.5-flash-lite: HTTP 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to u",
-    "Noticias · RSS: gemini-2.5-flash: HTTP 404 This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use th | gemini-2.5-flash-lite: HTTP 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to u"
+    "Ofertas · Portales UY: gemini-3.5-flash-lite: HTTP 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h",
+    "Ofertas · LinkedIn y remoto LATAM: gemini-3.5-flash-lite: HTTP 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h",
+    "Ofertas · Consultoras y empresas UY: gemini-3.5-flash-lite: HTTP 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h",
+    "Ofertas · Pasantías y proyectos IA: gemini-3.5-flash-lite: HTTP 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h",
+    "Capacitaciones · Instituciones UY: gemini-3.5-flash-lite: HTTP 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h",
+    "Capacitaciones · Meetups y LATAM: gemini-3.5-flash-lite: HTTP 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h",
+    "Noticias · Uruguay y región: gemini-3.5-flash-lite: HTTP 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h"
   ],
   "historial": [
+    {
+      "fecha": "2026-12-05",
+      "Ofertas": 0,
+      "Capacitaciones": 0,
+      "NoticiasIA": 8
+    },
     {
       "fecha": "2026-12-05",
       "Ofertas": 0,
