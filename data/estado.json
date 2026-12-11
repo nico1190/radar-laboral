@@ -1,5 +1,5 @@
 {
-  "ultimo_registro": "2026-12-09",
+  "ultimo_registro": "2026-12-11",
   "modelo": "gemini-3.5-flash-lite",
   "agregadas": {
     "Ofertas": 0,
@@ -9,7 +9,7 @@
   "totales": {
     "Ofertas": 11,
     "Capacitaciones": 9,
-    "NoticiasIA": 38
+    "NoticiasIA": 46
   },
   "errores": [
     "Ofertas · Portales UY: gemini-3.5-flash-lite: HTTP 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h",
@@ -21,6 +21,12 @@
     "Noticias · Uruguay y región: gemini-3.5-flash-lite: HTTP 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h"
   ],
   "historial": [
+    {
+      "fecha": "2026-12-11",
+      "Ofertas": 0,
+      "Capacitaciones": 0,
+      "NoticiasIA": 8
+    },
     {
       "fecha": "2026-12-09",
       "Ofertas": 0,
